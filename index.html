@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>사원증 뒤에 숨은 나</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --paper:#F3F4EE; --ink:#1B2430; --ink-soft:#5B6472; --accent:#2B6E63; --accent-soft:#DCE7E4;
+    --card:#FFFFFF; --line:#D8D9D1;
+    --c-energizer:#FF5A36; --c-detail:#2E86AB; --c-fixer:#F2A93B;
+    --c-listener:#8B7FD1; --c-idea:#3FB68B; --c-planner:#E85D8A;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ background:var(--paper); color:var(--ink); font-family:'Noto Sans KR', sans-serif; }
+  .eyebrow{ font-family:'Space Grotesk', sans-serif; font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+
+  #app{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  #appInner{ width:100%; max-width:420px; }
+
+  .intro-card{ background:var(--card); border-radius:20px; padding:36px 26px 30px; box-shadow:0 2px 0 var(--line), 0 20px 40px -24px rgba(27,36,48,.35); }
+  .intro-card h1{ font-size:26px; line-height:1.35; margin:10px 0 12px; font-weight:900; }
+  .intro-card p{ font-size:14.5px; color:var(--ink-soft); line-height:1.6; margin:0 0 22px; }
+  .chip-row{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:26px; }
+  .chip{ width:36px;height:48px; background:#fff; border-radius:6px; border:1.5px solid var(--chip-color, var(--line)); display:flex; flex-direction:column; align-items:center; padding:4px 0 5px; flex-shrink:0; box-shadow:0 3px 6px -3px rgba(27,36,48,.25); }
+  .chip-hole{ width:12px; height:3px; background:var(--paper); border-radius:2px; margin-bottom:3px; }
+  .chip-photo{ width:14px; height:14px; border-radius:50%; background:var(--chip-color); margin-bottom:3px; }
+  .chip-line{ width:20px; height:2px; background:var(--line); border-radius:1px; margin-bottom:2px; }
+  .chip-line:last-child{ width:12px; }
+  .name-field{ margin-bottom:20px; }
+  .name-field input{ width:100%; padding:14px 16px; border:1.5px solid var(--line); border-radius:12px; font-size:15px; font-family:inherit; color:var(--ink); box-sizing:border-box; background:#fff; }
+  .name-field input:focus{ outline:none; border-color:var(--accent); }
+  button.primary{ width:100%; background:var(--ink); color:#fff; border:none; padding:16px; border-radius:12px; font-size:16px; font-weight:700; font-family:inherit; cursor:pointer; }
+  button.primary:active{ transform:scale(.98); }
+  .meta-line{ margin-top:14px; font-size:12.5px; color:var(--ink-soft); text-align:center; }
+
+  .progress-wrap{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  .progress-track{ flex:1; height:6px; background:var(--line); border-radius:99px; overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--accent); border-radius:99px; transition:width .3s ease; }
+  .progress-label{ font-family:'Space Grotesk', sans-serif; font-size:12px; color:var(--ink-soft); white-space:nowrap; }
+  .q-card{ background:var(--card); border-radius:20px; padding:28px 22px; box-shadow:0 2px 0 var(--line), 0 20px 40px -24px rgba(27,36,48,.35); animation:slideIn .25s ease; }
+  @keyframes slideIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  .q-text{ font-size:19px; font-weight:900; line-height:1.45; margin:0 0 20px; }
+  .opt{ display:block; width:100%; text-align:left; background:var(--paper); border:1.5px solid var(--line); border-radius:12px; padding:14px 16px; font-size:14.5px; font-weight:500; color:var(--ink); font-family:inherit; margin-bottom:10px; cursor:pointer; }
+  .opt:active{ transform:scale(.985); }
+
+  .reveal-wrap{ animation:popIn .45s cubic-bezier(.2,.9,.3,1.3); }
+  @keyframes popIn{ from{opacity:0; transform:scale(.85) translateY(14px);} to{opacity:1; transform:scale(1) translateY(0);} }
+  .badge{ background:var(--card); border-radius:22px; position:relative; padding:0 0 24px; box-shadow:0 2px 0 var(--line), 0 24px 48px -26px rgba(27,36,48,.4); overflow:hidden; max-width:440px; margin:0 auto; }
+  .badge-hole{ width:50px;height:14px; background:var(--paper); border:1.5px solid var(--line); border-radius:99px; margin:14px auto 0; }
+  .badge-strap{ height:14px; background:repeating-linear-gradient(45deg, var(--type-color), var(--type-color) 6px, #ffffff33 6px, #ffffff33 12px); margin-top:12px; }
+  .badge-top{ padding:14px 24px 14px; text-align:center; border-bottom:1.5px dashed var(--line); }
+  .badge-org{ font-family:'Space Grotesk', sans-serif; font-size:11px; letter-spacing:.16em; color:var(--ink-soft); text-transform:uppercase; }
+  .avatar-ring{ width:118px; height:118px; border-radius:50%; margin:14px auto 10px; background:var(--type-color-soft); border:3px solid var(--type-color); display:flex; align-items:center; justify-content:center; animation:avatarPop .5s cubic-bezier(.2,.9,.3,1.4) .1s both; }
+  @keyframes avatarPop{ from{opacity:0; transform:scale(.4) rotate(-8deg);} to{opacity:1; transform:scale(1) rotate(0);} }
+  .avatar-ring svg{ width:78px; height:78px; }
+  .char-name{ font-family:'Space Grotesk', sans-serif; font-size:12px; color:var(--type-color); font-weight:700; letter-spacing:.04em; margin:0 0 4px; }
+  .badge-type{ font-size:22px; font-weight:900; margin:0 0 6px; }
+  .badge-tagline{ font-size:14px; font-weight:700; color:var(--type-color); margin:0; }
+  .badge-body{ padding:18px 24px 4px; }
+  .badge-section-label{ font-family:'Space Grotesk', sans-serif; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px; font-weight:700; }
+  .badge-desc{ font-size:13.5px; line-height:1.65; color:var(--ink); margin:0 0 18px; }
+  .stat-block{ margin-bottom:18px; }
+  .stat-row{ display:flex; align-items:center; gap:10px; margin-bottom:7px; }
+  .stat-icon{ font-size:14px; width:18px; text-align:center; }
+  .stat-name{ font-size:11.5px; width:80px; color:var(--ink-soft); font-weight:500; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .stat-track{ flex:1; height:8px; background:var(--paper); border-radius:99px; overflow:hidden; }
+  .stat-fill{ height:100%; width:0%; border-radius:99px; transition:width 1s cubic-bezier(.2,.8,.3,1); }
+  .subchar-row{ display:flex; align-items:center; gap:10px; background:var(--paper); border-radius:12px; padding:12px 14px; margin-bottom:18px; }
+  .subchar-avatar{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .subchar-avatar svg{ width:26px; height:26px; }
+  .subchar-text{ font-size:12.5px; line-height:1.5; }
+  .subchar-text b{ display:block; font-size:13px; margin-bottom:1px; }
+  .match-row{ display:flex; align-items:center; gap:10px; background:var(--paper); border-radius:12px; padding:12px 14px; margin-bottom:18px; }
+  .match-text{ font-size:12.5px; line-height:1.5; }
+  .match-text b{ display:block; font-size:13px; margin-bottom:1px; }
+  .script-box{ background:var(--ink); color:#fff; border-radius:12px; padding:16px 16px 14px; font-size:13.5px; line-height:1.7; margin-bottom:20px; }
+  .script-box .badge-section-label{ color:#ffffff99; }
+  .barcode{ height:30px; margin:0 24px 4px; background:repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 7px, transparent 7px 12px); opacity:.85; }
+  .barcode-num{ text-align:center; font-family:'Space Grotesk', sans-serif; font-size:11px; letter-spacing:.1em; color:var(--ink-soft); margin:6px 24px 18px; }
+  .btn-row{ display:flex; gap:10px; padding:0 24px; }
+  .btn-row button{ flex:1; padding:13px; border-radius:10px; font-family:inherit; font-weight:700; font-size:13.5px; cursor:pointer; border:1.5px solid var(--line); background:var(--card); color:var(--ink); }
+  .btn-row button.share{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .hint{ text-align:center; font-size:12px; color:var(--ink-soft); margin-top:14px; padding:0 20px; }
+</style>
+</head>
+<body>
+<div id="app"><div id="appInner"></div></div>
+
+<script>
+const TYPES = {
+  energizer: { emoji:"🔥", charname:"HYPE-01", name:"에너자이저형", tagline:"제가 있으면 분위기가 삽니다",
+    desc:"약속 하나만 잡혀도 이미 신나 있는 사람. 침묵이 3초만 흘러도 못 참고 아무 말이나 던지고, 노래방에선 예약곡이 밀려 있어도 마이크를 안 놓아요. 텐션이 딸리는 날에도 남들 앞에선 능청스럽게 배터리 100%인 척 버티는 능력자예요. 어디서든 분위기가 가라앉으면 본능적으로 스위치가 켜집니다.",
+    match:"listener", matchText:"평온한 리스너형이랑 만나면 텐션 밸런스가 완벽해져요." },
+  detail: { emoji:"🔍", charname:"PRECISE-02", name:"디테일 장인형", tagline:"웨이팅 리뷰까지 다 찾아보고 갑니다",
+    desc:"뭘 하든 일단 검색부터 하는 사람. 맛집도 별점과 후기 순으로 최소 세 곳은 비교하고, 여행 짐은 '혹시 몰라서' 챙긴 물건이 절반이에요. 남들 눈엔 안 보이는 오타나 삐뚤어진 액자 하나까지 기가 막히게 잡아내고, 결국 못 참고 고쳐놔야 마음이 편해져요. 덕분에 같이 다니면 실패할 확률이 확 줄어드는 든든한 존재예요.",
+    match:"idea", matchText:"아이디어 뱅크형의 엉뚱한 발상을 현실로 다듬어주는 환상의 조합이에요." },
+  fixer: { emoji:"🛠", charname:"FIXIT-03", name:"해결사형", tagline:"일단 저한테 맡겨보세요",
+    desc:"문제가 생기면 본능적으로 몸이 먼저 움직이는 사람. 와이파이가 끊기든 집에 벌레가 나오든, 일단 해결책부터 찾고 보는 타입이에요. 가만히 쉬라고 해도 결국 뭔가를 고치거나 정리하고 있고, 위기 상황일수록 오히려 눈빛이 반짝여요. 이 사람이 옆에 있으면 어떤 사고가 터져도 어떻게든 수습될 것 같은 안심이 들어요.",
+    match:"planner", matchText:"플래너형이 짜놓은 계획이 틀어질 때, 구원투수로 등판해요." },
+  listener: { emoji:"🧘", charname:"ZEN-04", name:"평온한 리스너형", tagline:"일단 들어볼게요",
+    desc:"동요하지 않는 잔잔한 존재감의 소유자. 친구가 고민을 털어놓으면 끝까지 들어주고, 혼자 있는 시간도 전혀 어색해하지 않아요. 목소리 한 번 높이는 법이 없는데도 이상하게 이 사람 앞에서는 다들 솔직해지고, 속마음을 술술 털어놓게 돼요. 존재만으로도 주변을 차분하게 만드는, 은근히 귀한 타입이에요.",
+    match:"energizer", matchText:"에너자이저형의 텐션을 편안하게 받아주는 최고의 짝꿍이에요." },
+  idea: { emoji:"🚀", charname:"SPARK-05", name:"아이디어 뱅크형", tagline:"이거 한번 해보면 어때요?",
+    desc:"머릿속에 늘 새로운 판이 그려져 있는 사람. 낯선 동네는 지도 없이 탐험하듯 돌아다니고, 여행도 계획 없이 떠나는 걸 오히려 더 즐겨요. 대화가 지루해질 때쯤 아무도 예상 못한 질문이나 아이디어를 툭 던져서 분위기를 완전히 바꿔놔요. 가끔 너무 앞서 나가서 다들 못 따라올 때도 있지만, 그게 또 이 사람만의 매력이에요.",
+    match:"detail", matchText:"디테일 장인형이 옆에 있으면 아이디어가 진짜 결과물이 돼요." },
+  planner: { emoji:"📅", charname:"GRID-06", name:"플래너형", tagline:"일정표 이미 만들어놨습니다",
+    desc:"머릿속에 이미 다음 스케줄까지 짜여 있는 사람. 여행 가기 한참 전부터 체크리스트를 만들고, 캘린더 없는 삶은 상상도 못 해요. 즉흥적인 상황이 닥치면 잠깐 당황하지만, 금세 새로운 계획 B를 뚝딱 만들어내요. 이 사람 하나만 있으면 나머지는 다 마음 편히 즉흥적으로 놀아도 되는, 숨은 안전벨트 같은 존재예요.",
+    match:"fixer", matchText:"해결사형과 만나면 계획 A가 틀어져도 바로 계획 B가 나와요." }
+};
+const typeOrder = ["energizer","detail","fixer","listener","idea","planner"];
+const softColor = { energizer:"#FFE3D9", detail:"#DCEBF3", fixer:"#FCEACB", listener:"#E7E3F8", idea:"#DCF3E9", planner:"#FBE1EA" };
+const statIcon = { energizer:"🔥", detail:"🔍", fixer:"🛠", listener:"🧘", idea:"🚀", planner:"📅" };
+
+
+function avatarSVG(type){
+  const c = `var(--c-${type})`;
+  const bust = `<path d="M14,118 Q14,78 60,70 Q106,78 106,118 Z" fill="${c}"/><circle cx="60" cy="42" r="27" fill="${c}"/>`;
+  const props = {
+    energizer: `<rect x="38" y="36" width="17" height="8" rx="3" fill="#fff"/><rect x="65" y="36" width="17" height="8" rx="3" fill="#fff"/><rect x="55" y="39" width="10" height="3" fill="#fff"/>
+      <path d="M20,22 L27,30 M100,22 L93,30 M14,44 L23,44 M106,44 L97,44" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+    detail: `<circle cx="47" cy="42" r="10" fill="none" stroke="#fff" stroke-width="3"/><circle cx="73" cy="42" r="10" fill="none" stroke="#fff" stroke-width="3"/><line x1="57" y1="42" x2="63" y2="42" stroke="#fff" stroke-width="3"/>
+      <circle cx="96" cy="26" r="9" fill="none" stroke="#fff" stroke-width="3"/><line x1="102" y1="32" x2="109" y2="39" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+    fixer: `<rect x="34" y="16" width="52" height="12" rx="4" fill="#fff"/>
+      <path d="M92,66 l10,-10 a8,8 0 1,0 -6,-6 l-10,10 -14,14 6,6 z" fill="#fff"/>`,
+    listener: `<path d="M40,44 q4,6 10,0 M70,44 q4,6 10,0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M32,36 a28,28 0 0 1 56,0" fill="none" stroke="#fff" stroke-width="5"/>
+      <rect x="26" y="34" width="10" height="16" rx="5" fill="#fff"/><rect x="84" y="34" width="10" height="16" rx="5" fill="#fff"/>`,
+    idea: `<circle cx="60" cy="14" r="11" fill="#fff"/><rect x="55" y="23" width="10" height="7" fill="#fff"/>
+      <path d="M60,-2 v6 M40,4 l4,5 M80,4 l-4,5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+    planner: `<rect x="82" y="60" width="26" height="32" rx="3" fill="#fff"/><rect x="87" y="66" width="16" height="3" fill="${c}"/><rect x="87" y="73" width="16" height="3" fill="${c}"/><rect x="87" y="80" width="10" height="3" fill="${c}"/>`
+  };
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${bust}${props[type]}</svg>`;
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : String(str);
+  return div.innerHTML;
+}
+
+const QUESTIONS = [
+  { q:"갑자기 주말 약속이 다 취소됐다면 나는?", opts:[
+    {t:"고장난 거, 밀린 용무부터 해결한다", type:"fixer"},
+    {t:"밀린 드라마·넷플릭스를 정주행한다", type:"listener"},
+    {t:"미뤄뒀던 정리정돈을 싹 해치운다", type:"detail"},
+    {t:"어차피 생긴 시간, 새로운 걸 시도해본다", type:"idea"} ]},
+  { q:"친구들과 여행 계획을 짤 때 나는?", opts:[
+    {t:"동선과 시간표부터 짠다", type:"planner"},
+    {t:"가서 즉흥적으로 정하자고 한다", type:"idea"},
+    {t:"환불·변경 등 만약의 상황부터 대비해둔다", type:"fixer"},
+    {t:"여행지 분위기부터 신나게 즐긴다", type:"energizer"} ]},
+  { q:"친구가 갑자기 힘든 일이 있다고 연락하면?", opts:[
+    {t:"일단 끝까지 얘기를 들어준다", type:"listener"},
+    {t:"해결 방법을 같이 찾아본다", type:"fixer"},
+    {t:"기분 전환하러 나가자고 한다", type:"energizer"},
+    {t:"다른 시각으로 생각해보라고 조언한다", type:"idea"} ]},
+  { q:"카페에 가면 나는?", opts:[
+    {t:"메뉴와 리뷰를 꼼꼼히 비교하고 고른다", type:"detail"},
+    {t:"항상 같은 자리, 같은 메뉴를 고수한다", type:"planner"},
+    {t:"새로 나온 시즌 메뉴부터 시도해본다", type:"idea"},
+    {t:"사진 찍고 분위기부터 즐긴다", type:"energizer"} ]},
+  { q:"친구들과의 술자리에서 나는?", opts:[
+    {t:"건배사 담당, 분위기 메이커", type:"energizer"},
+    {t:"옆 사람 얘기를 잘 들어주는 사람", type:"listener"},
+    {t:"다들 잘 챙겨 먹고 있는지 살피는 사람", type:"fixer"},
+    {t:"다음 장소, 택시까지 미리 알아본 사람", type:"planner"} ]},
+  { q:"갑자기 비가 쏟아지는데 우산이 없다면?", opts:[
+    {t:"그냥 신나서 비 맞고 뛴다", type:"energizer"},
+    {t:"바로 편의점 가서 우산부터 산다", type:"fixer"},
+    {t:"비 그칠 때까지 날씨 앱을 계속 확인한다", type:"detail"},
+    {t:"비 오는 김에 새로운 길로 걸어본다", type:"idea"} ]},
+  { q:"넷플릭스 뭐 볼지 고를 때 나는?", opts:[
+    {t:"평점과 리뷰를 꼼꼼히 비교한다", type:"detail"},
+    {t:"정주행할 시리즈를 미리 정해둔다", type:"planner"},
+    {t:"낯선 장르에 도전해본다", type:"idea"},
+    {t:"다들 보고 싶은 걸 물어보고 맞춰준다", type:"listener"} ]},
+  { q:"친구 생일 선물을 준비할 때 나는?", opts:[
+    {t:"평소 관심사를 세심하게 관찰해서 고른다", type:"detail"},
+    {t:"예산과 일정 맞춰 미리미리 준비한다", type:"planner"},
+    {t:"이벤트성 서프라이즈를 크게 준비한다", type:"energizer"},
+    {t:"필요한 걸 직접 물어보고 확실하게 챙긴다", type:"fixer"} ]},
+  { q:"여행 짐을 쌀 때 나는?", opts:[
+    {t:"체크리스트를 만들어서 하나씩 챙긴다", type:"planner"},
+    {t:"대충 필요한 것만 던져 넣는다", type:"idea"},
+    {t:"만약을 대비해 이것저것 다 챙긴다", type:"detail"},
+    {t:"없으면 현지에서 사면 된다고 생각한다", type:"fixer"} ]},
+  { q:"노래방에 가면 나는?", opts:[
+    {t:"마이크 놓지 않고 분위기를 이끈다", type:"energizer"},
+    {t:"다른 사람 노래 들어주고 박수쳐준다", type:"listener"},
+    {t:"다음 곡 순서를 미리 정리해둔다", type:"planner"},
+    {t:"아무도 모르는 신곡을 시도해본다", type:"idea"} ]},
+  { q:"집에 갑자기 벌레가 나타나면?", opts:[
+    {t:"바로 잡거나 처리 방법을 찾는다", type:"fixer"},
+    {t:"소리 지르고 온 집안이 시끄러워진다", type:"energizer"},
+    {t:"어디서 들어왔는지 원인부터 찾는다", type:"detail"},
+    {t:"조용히 누군가에게 도움을 요청한다", type:"listener"} ]},
+  { q:"캠핑을 간다면 나의 역할은?", opts:[
+    {t:"불 피우고 장비 세팅하는 담당", type:"fixer"},
+    {t:"준비물과 일정표를 짜는 담당", type:"planner"},
+    {t:"분위기 띄우는 담당", type:"energizer"},
+    {t:"특이한 캠핑 스팟을 찾아내는 담당", type:"idea"} ]},
+  { q:"친구랑 다퉜을 때 나는?", opts:[
+    {t:"시간을 두고 서로 진정할 때까지 기다린다", type:"listener"},
+    {t:"먼저 연락해서 바로 풀려고 한다", type:"fixer"},
+    {t:"유쾌하게 농담으로 풀어본다", type:"energizer"},
+    {t:"무엇 때문에 다퉜는지 차근차근 짚어본다", type:"detail"} ]},
+  { q:"운동을 한다면 나는?", opts:[
+    {t:"루틴과 계획을 세워서 꾸준히 한다", type:"planner"},
+    {t:"사람들과 함께하는 운동을 즐긴다", type:"energizer"},
+    {t:"새로운 운동 종목에 자꾸 도전한다", type:"idea"},
+    {t:"목표가 생기면 확실하게 해낸다", type:"fixer"} ]},
+  { q:"알람이 울릴 때 나는?", opts:[
+    {t:"벌떡 일어나서 하루를 시작한다", type:"energizer"},
+    {t:"알람을 끄고 잠깐 여운을 즐긴다", type:"listener"},
+    {t:"정해둔 시간표대로 정확히 일어난다", type:"planner"},
+    {t:"스누즈 여러 번 누르다 급하게 일어난다", type:"fixer"} ]},
+  { q:"축제나 페스티벌에 가면 나는?", opts:[
+    {t:"제일 앞에서 신나게 즐긴다", type:"energizer"},
+    {t:"동선과 시간표를 미리 짜둔다", type:"planner"},
+    {t:"사진과 기록을 꼼꼼히 남긴다", type:"detail"},
+    {t:"우연히 발견한 부스에 더 끌린다", type:"idea"} ]},
+  { q:"반려동물이나 식물이 갑자기 아프면 나는?", opts:[
+    {t:"바로 병원이나 해결법부터 알아본다", type:"fixer"},
+    {t:"옆에서 계속 지켜보며 안심시킨다", type:"listener"},
+    {t:"증상을 하나하나 기록해둔다", type:"detail"},
+    {t:"주변에 바로 도움을 요청한다", type:"energizer"} ]},
+  { q:"새로운 동네로 이사를 간다면 나는?", opts:[
+    {t:"낯선 동네를 탐험하듯 돌아다녀본다", type:"idea"},
+    {t:"동선과 편의시설을 미리 조사해둔다", type:"planner"},
+    {t:"계약서와 옵션을 꼼꼼히 확인한다", type:"detail"},
+    {t:"이웃과 조용히 적응해간다", type:"listener"} ]},
+  { q:"밤에 잠이 안 올 때 나는?", opts:[
+    {t:"이런저런 새로운 생각과 아이디어가 떠오른다", type:"idea"},
+    {t:"조용한 음악을 들으며 마음을 가라앉힌다", type:"listener"},
+    {t:"내일 할 일을 미리 정리해본다", type:"planner"},
+    {t:"온도·조명 등 원인을 찾아서 해결하려 한다", type:"fixer"} ]},
+  { q:"연휴 마지막 날, 나는?", opts:[
+    {t:"밀린 은행일·병원 등 볼일부터 처리한다", type:"fixer"},
+    {t:"다음 계절 옷 정리 등 준비를 꼼꼼히 한다", type:"detail"},
+    {t:"조용히 집에서 재충전한다", type:"listener"},
+    {t:"다음 연휴 계획부터 미리 세운다", type:"planner"} ]},
+  { q:"단체 카톡방에서 나는?", opts:[
+    {t:"제일 먼저 반응하고 이모티콘부터 날린다", type:"energizer"},
+    {t:"조용히 읽다가 필요할 때만 답한다", type:"listener"},
+    {t:"오타나 링크가 맞는지 하나하나 확인하고 답한다", type:"detail"},
+    {t:"중요한 공지는 따로 정리해둔다", type:"planner"} ]},
+  { q:"친구 집들이에 초대받으면 나는?", opts:[
+    {t:"뭐가 필요한지 미리 물어보고 그것부터 챙겨간다", type:"fixer"},
+    {t:"아무도 생각 못한 색다른 선물을 골라본다", type:"idea"},
+    {t:"후기 좋은 선물을 꼼꼼히 비교해서 고른다", type:"detail"},
+    {t:"분위기 띄울 노래나 게임부터 준비해간다", type:"energizer"} ]},
+  { q:"주말에 늦잠에서 깨면 나는?", opts:[
+    {t:"이불 속에서 한참 여유를 즐긴다", type:"listener"},
+    {t:"눈뜨자마자 오늘 할 일부터 머릿속으로 정리한다", type:"planner"},
+    {t:"밀린 집안일부터 해치운다", type:"fixer"},
+    {t:"갑자기 가고 싶은 곳이 떠올라 나갈 채비를 한다", type:"idea"} ]},
+  { q:"혼자 밥을 먹어야 할 때 나는?", opts:[
+    {t:"리뷰 좋은 곳을 찾아서 간다", type:"detail"},
+    {t:"한 번도 안 가본 곳에 도전해본다", type:"idea"},
+    {t:"늘 가던 익숙한 곳으로 간다", type:"planner"},
+    {t:"혼밥도 신나게, 사진 찍어서 남긴다", type:"energizer"} ]},
+  { q:"휴대폰 배터리가 얼마 안 남았을 때 나는?", opts:[
+    {t:"바로 충전기부터 찾는다", type:"fixer"},
+    {t:"어떤 앱이 배터리를 잡아먹는지 확인해본다", type:"detail"},
+    {t:"어차피 괜찮다며 크게 신경 쓰지 않는다", type:"listener"},
+    {t:"보조배터리를 항상 챙겨 다녀서 걱정 없다", type:"planner"} ]}
+];
+
+let current = 0;
+let scores = {};
+let participantName = "";
+
+function renderIntro(){
+  document.getElementById('appInner').innerHTML = `
+    <div class="intro-card">
+      <div class="eyebrow">Behind The Badge</div>
+      <h1>사원증 뒤에 숨은 나</h1>
+      <p>회사에서는 못 봤던 모습, 사원증 뒤에서 오늘 처음 꺼내볼까요? 약 5분이면 충분해요.</p>
+      <div class="chip-row">
+        ${typeOrder.map(t => `<div class="chip" style="--chip-color:var(--c-${t})"><div class="chip-hole"></div><div class="chip-photo"></div><div class="chip-line"></div><div class="chip-line"></div></div>`).join('')}
+      </div>
+      <div class="name-field">
+        <input type="text" id="nameInput" placeholder="이름을 입력해주세요 (선택)" maxlength="20">
+      </div>
+      <button class="primary" data-action="start">시작하기</button>
+      <div class="meta-line">정답은 없어요. 직관적으로 골라주세요!</div>
+    </div>
+  `;
+}
+
+function handleStart(){
+  const input = document.getElementById('nameInput');
+  participantName = input.value.trim();
+  startQuiz();
+}
+
+function startQuiz(){
+  current = 0;
+  scores = { energizer:0, detail:0, fixer:0, listener:0, idea:0, planner:0 };
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const item = QUESTIONS[current];
+  const pct = Math.round((current / QUESTIONS.length) * 100);
+  const optsHtml = item.opts.map(o => `<button class="opt" data-action="answer" data-type="${o.type}">${o.t}</button>`).join('');
+  document.getElementById('appInner').innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${current+1} / ${QUESTIONS.length}</div>
+    </div>
+    <div class="q-card">
+      <p class="q-text">${item.q}</p>
+      ${optsHtml}
+    </div>
+  `;
+}
+
+function answer(type){
+  scores[type]++;
+  current++;
+  if(current < QUESTIONS.length){ renderQuestion(); }
+  else{ renderResult(); }
+}
+
+function renderResult(){
+  const sorted = [...typeOrder].sort((a,b) => scores[b]-scores[a]);
+  const key = sorted[0];
+  const subKey = sorted[1];
+  const data = TYPES[key];
+  const matchData = TYPES[data.match];
+  const subData = TYPES[subKey];
+  const maxScore = scores[key];
+
+  const statsHtml = typeOrder.map(t => {
+    const w = maxScore > 0 ? Math.round((scores[t]/maxScore)*100) : 0;
+    return `
+      <div class="stat-row">
+        <span class="stat-icon">${statIcon[t]}</span>
+        <span class="stat-name">${TYPES[t].name.replace('형','')}</span>
+        <div class="stat-track"><div class="stat-fill" data-w="${w}" style="background:var(--c-${t})"></div></div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('appInner').innerHTML = `
+    <div class="reveal-wrap">
+    <div class="badge" style="--type-color:var(--c-${key}); --type-color-soft:${softColor[key]}">
+      <div class="badge-hole"></div>
+      <div class="badge-strap"></div>
+      <div class="badge-top">
+        <div class="badge-org">2026 3분기 QMM</div>
+        <div class="avatar-ring">${avatarSVG(key)}</div>
+        <p class="char-name">${escapeHtml(participantName || '')}</p>
+        <p class="badge-type">${data.name}</p>
+        <p class="badge-tagline">"${data.tagline}"</p>
+      </div>
+      <div class="badge-body">
+        <div class="badge-section-label">이런 사람이에요</div>
+        <p class="badge-desc">${data.desc}</p>
+
+        <div class="badge-section-label">능력치</div>
+        <div class="stat-block">${statsHtml}</div>
+
+        <div class="subchar-row">
+          <div class="subchar-avatar" style="background:${softColor[subKey]}">${avatarSVG(subKey)}</div>
+          <div class="subchar-text"><b>숨겨진 부캐: ${subData.name}</b>가끔은 "${subData.tagline.replace(/^"|"$/g,'')}" 모습도 나와요.</div>
+        </div>
+
+        <div class="match-row">
+          <div style="font-size:22px">${matchData.emoji}</div>
+          <div class="match-text"><b>찰떡궁합: ${matchData.name}</b>${data.matchText}</div>
+        </div>
+      </div>
+      <div class="barcode"></div>
+      <div class="barcode-num">2026 3분기 QMM</div>
+      <div class="btn-row">
+        <button data-action="restart">다시하기</button>
+        <button class="share" data-action="capture">화면 캡처하기</button>
+      </div>
+    </div>
+    </div>
+  `;
+
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.stat-fill').forEach(el => {
+      el.style.width = el.getAttribute('data-w') + '%';
+    });
+  });
+}
+
+/* ============ 커스텀 모달 (화면 캡처용) ============ */
+function buildModalOverlay(innerHtml, maxWidth){
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(27,36,48,.55);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;';
+  overlay.innerHTML = `<div style="background:#fff;border-radius:16px;padding:26px;max-width:${maxWidth || 340}px;width:100%;text-align:center;font-family:'Noto Sans KR',sans-serif;box-shadow:0 20px 50px -20px rgba(0,0,0,.4);max-height:90vh;overflow-y:auto;">${innerHtml}</div>`;
+  document.body.appendChild(overlay);
+  return overlay;
+}
+
+function customAlert(message){
+  return new Promise(resolve => {
+    const overlay = buildModalOverlay(`
+      <div style="font-size:14px;color:#1B2430;line-height:1.6;margin-bottom:18px;white-space:pre-line;">${escapeHtml(message)}</div>
+      <button id="modalOkBtn" style="background:#1B2430;color:#fff;border:none;padding:11px 28px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">확인</button>
+    `);
+    overlay.querySelector('#modalOkBtn').onclick = () => { document.body.removeChild(overlay); resolve(); };
+  });
+}
+
+async function captureScreen(){
+  const target = document.querySelector('.badge');
+  if(!target || typeof html2canvas === 'undefined'){
+    await customAlert('캡처 기능을 불러오지 못했어요. 화면을 길게 눌러 직접 스크린샷을 저장해주세요.');
+    return;
+  }
+  try{
+    const canvas = await html2canvas(target, { backgroundColor: '#ffffff', scale: 2, useCORS: true });
+
+    // 캔버스를 Blob으로 변환 (긴 data URL보다 모바일에서 저장/공유 호환성이 좋음)
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if(!blob){
+      await customAlert('이미지 생성에 실패했어요. 화면을 길게 눌러 직접 스크린샷을 저장해주세요.');
+      return;
+    }
+    const file = new File([blob], 'team_chemistry_badge.png', { type: 'image/png' });
+
+    // 가능하면 폰 자체 "공유하기" 시트를 통해 바로 사진앱에 저장하도록 시도
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      try{
+        await navigator.share({ files: [file], title: '사원증 뒤에 숨은 나' });
+        return;
+      }catch(shareErr){
+        // 사용자가 공유를 취소한 경우 등 - 아래 대체 방법(이미지 보여주기)으로 넘어감
+        console.warn('공유 취소 또는 실패, 대체 방법으로 전환:', shareErr);
+      }
+    }
+
+    const blobUrl = URL.createObjectURL(blob);
+    showCaptureModal(blobUrl);
+  }catch(e){
+    console.error('캡처 실패:', e);
+    await customAlert('캡처에 실패했어요. 화면을 길게 눌러 직접 스크린샷을 저장해주세요.');
+  }
+}
+
+function showCaptureModal(imageUrl){
+  const overlay = buildModalOverlay(`
+    <div style="font-size:13.5px;color:#1B2430;margin-bottom:14px;line-height:1.5;">이미지를 <b>길게 눌러 저장</b>하거나, 아래 버튼으로 다운로드하세요</div>
+    <img src="${imageUrl}" style="width:100%;border-radius:14px;margin-bottom:16px;box-shadow:0 4px 16px -6px rgba(0,0,0,.3); -webkit-touch-callout:default; user-select:auto;" />
+    <a href="${imageUrl}" download="team_chemistry_badge.png" target="_blank" rel="noopener" style="display:block;background:#1B2430;color:#fff;padding:12px;border-radius:9px;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:10px;">⬇ 이미지 다운로드</a>
+    <button id="modalOkBtn" style="width:100%;background:#fff;color:#1B2430;border:1.5px solid #D8D9D1;padding:11px;border-radius:9px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">닫기</button>
+  `, 400);
+  overlay.querySelector('#modalOkBtn').onclick = () => { document.body.removeChild(overlay); };
+}
+
+/* ============ 이벤트 위임 (인라인 onclick 대신, 게시환경 CSP 대응) ============ */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.getAttribute('data-action');
+  switch(action){
+    case 'start': handleStart(); break;
+    case 'answer': answer(el.getAttribute('data-type')); break;
+    case 'restart': startQuiz(); break;
+    case 'capture': captureScreen(); break;
+  }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && e.target && e.target.id === 'nameInput'){
+    handleStart();
+  }
+});
+
+renderIntro();
+</script>
+</body>
+</html>
